@@ -1,0 +1,8 @@
+# Lime — Accounting Microservice
+
+__pycache__/
+.venv/
+.env
+*.pyc
+*.pyo
+.DS_Store
