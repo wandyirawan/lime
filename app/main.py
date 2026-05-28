@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from ..config import settings
 from ..auth import security  # noqa: F401
 from .routers import health, auth, invoices, journals
+from .routers import settings as settings_router
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
@@ -26,6 +27,7 @@ app.include_router(health.router, tags=["health"])
 app.include_router(auth.router, tags=["auth"])
 app.include_router(invoices.router, tags=["invoices"])
 app.include_router(journals.router, tags=["journals"])
+app.include_router(settings_router.router)
 
 # Startup: run migrations
 @app.on_event("startup")

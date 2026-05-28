@@ -5,6 +5,25 @@ from ..config import settings
 
 logger = logging.getLogger(__name__)
 
+def get_setting(conn, key: str, default: str) -> str:
+    """
+    Read a system setting from the database.
+    Falls back to default if setting not found.
+    """
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT value FROM system_settings WHERE key = %s",
+                (key,)
+            )
+            row = cur.fetchone()
+            if row:
+                return row[0]
+    except Exception as e:
+        logger.warning(f"Failed to read setting {key}: {e}")
+    
+    return default
+
 COA = {
     "1101": {"name": "Kas",                   "type": "asset"},
     "1102": {"name": "Piutang Usaha",         "type": "asset"},
@@ -84,10 +103,11 @@ def record_sale(conn, invoice_id: int, amount: float):
     Record a sale transaction:
       Debit:  Piutang Usaha (1102)  — amount
       Credit: Pendapatan Penjualan (4101) — amount
-      Debit:  PPh Final (5104)      — 0.5% * amount
-      Credit: PPh Final Terutang (2102) — 0.5% * amount
+      Debit:  PPh Final (5104)      — PPh rate * amount
+      Credit: PPh Final Terutang (2102) — PPh rate * amount
     """
-    pph = round(amount * 0.005, 2)
+    pph_rate = float(get_setting(conn, 'tax.pph_final_rate', '0.005'))
+    pph = round(amount * pph_rate, 2)
     net = amount - pph
     
     logger.info(f"Recording sale: invoice={invoice_id}, amount={amount}, PPh={pph}")

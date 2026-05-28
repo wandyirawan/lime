@@ -59,3 +59,10 @@ class BalanceResponse(BaseModel):
     total_assets: float
     total_liabilities: float
     total_equity: float
+
+# --- System Settings ---
+class SystemSettingResponse(BaseModel):
+    key: str
+    value: str
+    label: Optional[str] = None
+    updated_at: Optional[datetime] = None
