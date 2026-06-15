@@ -34,7 +34,7 @@ Mirrors Salak/Orange pattern:
 lime/
 ├── app/
 │   ├── main.py              # FastAPI app, startup migrations
-│   ├── config.py            # Settings (dotenv) — port 8003
+│   ├── config.py            # Settings (dotenv) — port 4005
 │   ├── db.py                # Raw psycopg2 helper
 │   ├── auth.py              # JWT verification (Mangosteen)
 │   ├── schemas/             # Pydantic models
@@ -139,7 +139,7 @@ make dev
 ### 3. Verify
 
 ```bash
-curl http://localhost:8003/health
+curl http://localhost:4005/health
 # {"status": "ok", "service": "lime"}
 ```
 
@@ -147,17 +147,17 @@ curl http://localhost:8003/health
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PORT` | `8003` | Listen port |
+| `PORT` | `4005` | Listen port |
 | `DATABASE_URL` | `postgresql://postgres:***@localhost:5433/lime` | PostgreSQL |
-| `ORANGE_URL` | `http://localhost:8001` | Orange Sales URL |
-| `MANGOSTEEN_URL` | `http://localhost:4000` | Auth URL |
-| `MANGOSTEEN_JWKS_URL` | `http://localhost:4000/api/.well-known/jwks.json` | JWKS |
+| `ORANGE_URL` | `http://localhost:4003` | Orange Sales URL |
+| `MANGOSTEEN_URL` | `http://localhost:4001` | Auth URL |
+| `MANGOSTEEN_JWKS_URL` | `http://localhost:4001/api/.well-known/jwks.json` | JWKS |
 
 ## Makefile Commands
 
 | Command | Description |
 |---------|-------------|
-| `make dev` | Start infra + migrate + Granian (port 8003) |
+| `make dev` | Start infra + migrate + Granian (port 4005) |
 | `make migrate` | Run migrations |
 | `make db-reset` | Restart Postgres (no data loss) |
 | `make db-nuke` | Destroy all data |
