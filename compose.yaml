@@ -1,0 +1,27 @@
+# lime dev database (postgres 18). Port 5438 sengaja beda dari jambu (5433),
+# salak (5435), dan granate (5436) supaya `make db` dua service tidak saling
+# tabrak.
+name: lime
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: lime
+      POSTGRES_PASSWORD: lime
+      POSTGRES_DB: lime_dev
+    ports:
+      - "5438:5432"
+    volumes:
+      # PG18: PGDATA=/var/lib/postgresql/18/docker dan VOLUME=/var/lib/postgresql.
+      # Mount di /var/lib/postgresql (pola sanca) supaya data tidak hilang
+      # tiap container di-recreate.
+      - lime_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lime -d lime_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  lime_pgdata:

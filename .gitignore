@@ -1,8 +1,15 @@
-# Lime — Accounting Microservice
+# Rust
+/target
 
-__pycache__/
-.venv/
+# Cache sqlx (di-commit setelah `make prepare`)
+# .sqlx/
+
+# Env — jangan pernah di-commit (DATABASE_URL, IAM_*, dst)
 .env
-*.pyc
-*.pyo
+
+# Kunci signing (*.pem) — auth nanti
+*.pem
+
+# Editor/OS
+*.swp
 .DS_Store

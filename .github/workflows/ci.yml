@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  # Macro sqlx dibaca dari cache .sqlx/ (di-commit) — build tetap hijau
+  # tanpa DB. Test runtime butuh DATABASE_URL dari service di bawah.
+  SQLX_OFFLINE: "true"
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: lime
+          POSTGRES_PASSWORD: lime
+          POSTGRES_DB: lime_ci
+        ports:
+          - 5438:5432
+        options: >-
+          --health-cmd "pg_isready -U lime -d lime_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.99.1"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: fmt
+        run: cargo fmt --all --check
+      - name: clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: test
+        env:
+          DATABASE_URL: postgres://lime:lime@localhost:5438/lime_ci
+        run: cargo test

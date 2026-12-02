@@ -17,6 +17,19 @@ dirakit dari `MAX(id)+1` — rentan race. Rewrite Rust di atas pomace memberi
 fondasi yang sama dengan service saudara (axum + sqlx + tokio, auth sanca,
 outbox NATS) dan tipe uang yang benar (`NUMERIC`, bukan float).
 
+## Status
+
+Fase 1 (scaffold) selesai: crate Rust di atas pomace `boot()`, config
+fail-fast, pool sqlx, CLI `serve`/`migrate`, compose dev DB (postgres 18,
+port 5438), CI. Skema ledger + domain + konsumen event menyusul di
+sub-tiket — lihat issue [#1](../../issues/1).
+
+```bash
+make db        # postgres 18 di 5438
+make dev       # cargo run (serve), default 127.0.0.1:4005
+make test && make clippy
+```
+
 ## Tiket
 
 - Parent epic: [#1](../../issues/1) — rewrite finance ke Rust (jurnal otomatis dari event)

@@ -1,0 +1,36 @@
+[package]
+name = "lime"
+version = "0.1.0"
+edition = "2024"
+description = "Rumman finance core — ledger + jurnal otomatis dari event"
+license = "Apache-2.0"
+
+[dependencies]
+pomace = { git = "https://github.com/wandyirawan/pomace", rev = "1515934c97ef52a500ea7a25b59a8ca99e02349f" }
+axum = "0.8.9"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+sqlx = { version = "0.9.0", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "time", "macros", "migrate"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json", "fmt"] }
+tower-http = { version = "0.7.1", features = ["trace", "request-id"] }
+clap = { version = "4.6.7", features = ["derive"] }
+anyhow = "1"
+uuid = { version = "1.29.0", features = ["v7", "serde"] }
+time = { version = "0.3", features = ["serde", "macros"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+
+# Debug dev: debuginfo seminimal mungkin — backtrace tetap punya nomor baris,
+# tapi variabel lokal tidak disimpan. Memotong ukuran target/ karena semua
+# dependency ikut membawa debuginfo. Pola yang sama dipakai sanca.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+lto = "thin"
+strip = true
+panic = "abort"
