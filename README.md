@@ -1,3 +1,5 @@
+# ⚠️ Arsip — stack lama sebelum rewrite Rust. Aktif: main.
+
 # Lime — Accounting Microservice
 
 Accounting microservice (Python/FastAPI + Granian) for Pomegranate ecosystem.
