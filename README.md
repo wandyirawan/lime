@@ -1,5 +1,7 @@
 # Lime — Finance Core Rumman
 
+[![Powered by Rust](https://img.shields.io/badge/powered%20by-Rust-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+
 Lime itu buku besar Rumman: **ledger, jurnal otomatis dari event** (double-entry),
 COA, dan laporan keuangan (P&L, dst). Lagi di-rewrite total ke **Rust** di atas
 kit [pomace](https://github.com/wandyirawan/pomace) — Python/FastAPI + Granian
