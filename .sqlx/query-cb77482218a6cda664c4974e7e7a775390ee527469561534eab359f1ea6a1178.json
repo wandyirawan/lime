@@ -1,0 +1,79 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT a.code,\n               a.name,\n               a.type AS account_type,\n               a.report_group,\n               COALESCE(sum(l.debit), 0)::numeric AS \"total_debit!\",\n               COALESCE(sum(l.credit), 0)::numeric AS \"total_credit!\"\n          FROM chart_of_accounts a\n          JOIN journal_lines l ON l.account_code = a.code\n          JOIN journal_entries e ON e.id = l.entry_id\n         WHERE e.status = 'posted'\n           AND e.entry_date >= $1\n           AND e.entry_date <= $2\n           AND a.type IN ('revenue', 'expense')\n         GROUP BY a.code, a.name, a.type, a.report_group\n         ORDER BY a.code\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "account_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "report_group",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "report_group"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "total_debit!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "total_credit!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "cb77482218a6cda664c4974e7e7a775390ee527469561534eab359f1ea6a1178"
+}

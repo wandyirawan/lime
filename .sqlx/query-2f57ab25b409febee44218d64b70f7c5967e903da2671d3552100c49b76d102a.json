@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT code, name, type AS account_type, normal_balance, report_group, is_active\n          FROM chart_of_accounts\n         ORDER BY code\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "account_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "normal_balance",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "normal_balance"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "report_group",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "report_group"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "chart_of_accounts",
+            "name": "is_active"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2f57ab25b409febee44218d64b70f7c5967e903da2671d3552100c49b76d102a"
+}
