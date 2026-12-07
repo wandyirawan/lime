@@ -47,7 +47,17 @@ Dua bug stack lama **tidak** diport: (1) `net_profit = gross_profit`, dan
 (2) semua expense dianggap COGS. P&L sekarang `revenue − cogs − opex −
 other`; klasifikasi dari `report_group`, bukan string-matching nama/kode.
 
-**Belum ada:** idempotency konsumen event, API, auth.
+Fase 4 (tiket #7): konsumen biaya di `src/consumer.rs` +
+`src/domain/costing.rs`, migrasi `0006` — `inventory_cost` (moving average
+per `(sku, lokasi)`), `processed_events` (dedupe `event_id`),
+`consumer_dead_letter`. Alur jurnal:
+`goods_received` → Dr Persediaan / Cr GR-IR;
+`stock.changed out` → Dr HPP / Cr Persediaan; `adjust` → selisih;
+`return` → balik HPP; `transfer` → tanpa jurnal (nilai pindah);
+`in` manual tanpa dokumen beli → dead letter.
+Dedup + cost + jurnal berada di SATU transaksi (`post_entry_in_tx`).
+
+**Belum ada:** API, auth, invoice/payment producer (fase 2 belimbing).
 
 ## 2. Invariant yang tidak boleh dilanggar
 
@@ -147,7 +157,7 @@ pertama. Semua bacaan lewat helper `pomace::config` (`required_env` /
 | `IAM_JWKS_URL` | — | — | `IAM_URL + /.well-known/jwks.json`; fetch sekali di boot |
 | `IAM_JWT_ISSUER` | — | — | opsional, dicek hanya kalau diset |
 | `IAM_JWT_AUDIENCE` | — | — | app slug `lime`; aud tetap wajib ada di token walau tidak diset |
-| `NATS_URL` | — | — | server NATS (`nats://localhost:4222` = jambu). Scaffold: dibaca config, worker belum spawn (warning boot). Tiket domain: konsumen event menyala; tidak diset = mati + warning (event jurnal menunggu di DB) |
+| `NATS_URL` | — | — | server NATS (`nats://localhost:4222` = jambu). Diset = konsumen `goods_received` + `stock.changed` menyala; tidak diset = worker mati + warning (event menunggu di stream) |
 
 Aturan IAM_*: **keduanya kosong atau keduanya terisi** — setengah config
 lebih berbahaya daripada tidak ada.
@@ -181,8 +191,9 @@ make clippy    # cargo clippy --all-targets -- -D warnings
    test `tests/db_ledger.rs`). **Idempotency konsumen event** masih tiket
    domain (schema `event_id`/dedupe belum ada). Invariant §2 membatasi
    bentuknya.
-2. **Peta konsumsi event** (`rumman.sales.*`, `rumman.inventory.*` →
-   jurnal) — tiket domain; daftar fitur stack lama ada di komentar issue #1.
+2. **Peta konsumsi event** — `procurement.goods_received` +
+   `inventory.stock.changed` selesai (tiket #7). `rumman.sales.*` menyusul
+   setelah producer orange#4 ada; invoice/payment setelah fase 2 belimbing.
 3. **Auth sanca (aud `lime`) + redaction pomace** — tiket domain.
 4. **Parity/laporan** (P&L dst) — tiket domain; report stack lama punya bug
    (net profit = gross profit, semua expense dihitung sebagai COGS) yang

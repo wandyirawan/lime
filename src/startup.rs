@@ -24,6 +24,23 @@ pub async fn run() -> anyhow::Result<()> {
     tracing::info!(bind = %cfg.bind, "pool siap, menandai ready");
     pomace::health::set_ready();
 
+    // Konsumen event → jurnal (tiket #7). NATS_URL tidak diset = worker mati
+    // dengan warning; dev tanpa NATS tetap jalan, event menunggu di stream.
+    let worker = match &cfg.nats_url {
+        Some(url) => {
+            let handle = crate::consumer::spawn(state.pool.clone(), url.clone());
+            tracing::info!(nats_url = %url, "konsumen event (procurement + inventory) menyala");
+            Some(handle)
+        }
+        None => {
+            tracing::warn!(
+                "NATS_URL tidak diset — konsumen event tidak dijalankan; \
+                 event procurement/inventory belum dijurnal (dev only)"
+            );
+            None
+        }
+    };
+
     let app = build_app(state);
 
     // Di sini telemetry sudah init (di dalam boot), jadi warning terekam.
@@ -33,12 +50,12 @@ pub async fn run() -> anyhow::Result<()> {
              dipasang (tiket domain menyusul)"
         );
     }
-    if cfg.nats_url.is_some() {
-        tracing::warn!(
-            "NATS_URL diset tapi worker event belum di-wire — event belum \
-             dijurnal (tiket domain menyusul)"
-        );
-    }
 
-    pomace::serve(&cfg.bind, app).await
+    let result = pomace::serve(&cfg.bind, app).await;
+
+    if let Some(worker) = worker {
+        worker.stop();
+        worker.join().await;
+    }
+    result
 }

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE inventory_cost\n           SET qty = $3, value = $4, updated_at = now()\n         WHERE sku = $1 AND location = $2\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8",
+        "Numeric"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d77eda7a513b8c5c457da774d169d85a146d420eac955fceacb191d38cf15cef"
+}

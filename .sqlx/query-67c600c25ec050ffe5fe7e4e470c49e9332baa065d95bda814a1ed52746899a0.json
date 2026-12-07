@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO inventory_cost (sku, location, qty, value)\n        VALUES ($1, $2, $3, $4)\n        ON CONFLICT (sku, location) DO UPDATE\n           SET qty = inventory_cost.qty + EXCLUDED.qty,\n               value = inventory_cost.value + EXCLUDED.value,\n               updated_at = now()\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8",
+        "Numeric"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "67c600c25ec050ffe5fe7e4e470c49e9332baa065d95bda814a1ed52746899a0"
+}

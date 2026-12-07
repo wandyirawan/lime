@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account_code, debit, credit FROM journal_lines WHERE entry_id = $1 ORDER BY account_code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "journal_lines",
+            "name": "account_code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "debit",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "journal_lines",
+            "name": "debit"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "credit",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "journal_lines",
+            "name": "credit"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8cff3863987a7735b2bef38171984fea4966ae27207d9a70136079c9b5a6fb40"
+}

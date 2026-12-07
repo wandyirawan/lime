@@ -224,6 +224,24 @@ fn max_amount() -> Decimal {
 /// Kalau langkah mana pun gagal (termasuk LM003 saat posting), transaksi
 /// di-rollback: tidak ada draft setengah jadi yang tertinggal.
 pub async fn post_entry(pool: &PgPool, input: PostEntry) -> Result<PostedEntry, LedgerError> {
+    let mut tx = pool.begin().await?;
+    let entry_id = post_entry_in_tx(&mut tx, input).await?;
+    tx.commit().await?;
+
+    let entry = db::get_entry(pool, entry_id)
+        .await?
+        .ok_or(LedgerError::EntryNotFound(entry_id))?;
+    let lines = db::list_lines(pool, entry_id).await?;
+    Ok(PostedEntry { entry, lines })
+}
+
+/// Posting di dalam transaksi milik pemanggil — dipakai konsumen event
+/// supaya dedupe `processed_events` + perubahan cost layer + jurnal
+/// berada di SATU commit (tidak ada jurnal tanpa cost, atau sebaliknya).
+pub async fn post_entry_in_tx(
+    conn: &mut sqlx::PgConnection,
+    input: PostEntry,
+) -> Result<Uuid, LedgerError> {
     if input.lines.len() < 2 {
         return Err(LedgerError::TooFewLines {
             lines: input.lines.len(),
@@ -244,8 +262,6 @@ pub async fn post_entry(pool: &PgPool, input: PostEntry) -> Result<PostedEntry, 
         });
     }
 
-    let mut tx = pool.begin().await?;
-
     let mut codes: Vec<String> = input
         .lines
         .iter()
@@ -253,7 +269,7 @@ pub async fn post_entry(pool: &PgPool, input: PostEntry) -> Result<PostedEntry, 
         .collect();
     codes.sort();
     codes.dedup();
-    let states = db::account_states(&mut *tx, &codes).await?;
+    let states = db::account_states(&mut *conn, &codes).await?;
     let by_code: HashMap<&str, bool> = states
         .iter()
         .map(|state| (state.code.as_str(), state.is_active))
@@ -266,9 +282,9 @@ pub async fn post_entry(pool: &PgPool, input: PostEntry) -> Result<PostedEntry, 
         }
     }
 
-    let jv_number = db::next_jv_number(&mut *tx, input.entry_date).await?;
+    let jv_number = db::next_jv_number(&mut *conn, input.entry_date).await?;
     let entry_id = db::insert_entry(
-        &mut *tx,
+        &mut *conn,
         &jv_number,
         input.entry_date,
         input.source_type.as_deref(),
@@ -279,7 +295,7 @@ pub async fn post_entry(pool: &PgPool, input: PostEntry) -> Result<PostedEntry, 
 
     for line in &input.lines {
         db::insert_line(
-            &mut *tx,
+            &mut *conn,
             entry_id,
             &line.account_code,
             line.debit,
@@ -289,14 +305,8 @@ pub async fn post_entry(pool: &PgPool, input: PostEntry) -> Result<PostedEntry, 
         .await?;
     }
 
-    db::mark_posted(&mut *tx, entry_id).await?;
-    tx.commit().await?;
-
-    let entry = db::get_entry(pool, entry_id)
-        .await?
-        .ok_or(LedgerError::EntryNotFound(entry_id))?;
-    let lines = db::list_lines(pool, entry_id).await?;
-    Ok(PostedEntry { entry, lines })
+    db::mark_posted(&mut *conn, entry_id).await?;
+    Ok(entry_id)
 }
 
 fn validate_line(index: usize, line: &PostLine) -> Result<(), LedgerError> {
