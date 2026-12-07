@@ -27,12 +27,17 @@ dari pomace, bukan ditulis ulang di sini.
 Yang sudah ada: crate Rust (edition 2024), wiring pomace `boot()` (telemetry
 + `/healthz` + `/readyz` + graceful shutdown), config fail-fast, pool sqlx
 (eager untuk runtime, lazy untuk test), CLI clap `serve`/`migrate`
-(`sqlx::migrate!` tertanam di binary), `migrations/` kosong, compose dev DB
-postgres 18 (port 5438), Makefile, CI (postgres service), test config
-fail-fast + boot smoke.
+(`sqlx::migrate!` tertanam di binary), compose dev DB postgres 18 (port 5438),
+Makefile, CI (postgres service), test config fail-fast + boot smoke.
 
-**Belum ada:** skema DB, domain ledger/jurnal, konsumen event, API, auth.
-Semuanya masuk sub-tiket domain yang dibuat setelah fase 1 direview.
+Fase 2 (tiket #2): skema ledger di `migrations/0001`–`0004` — COA sebagai
+seed data (14 akun UMKM), jurnal double-entry, periode akuntansi, view saldo
+turunan `v_account_balances`, plus trigger DB untuk balance (deferred),
+append-only posted, dan period gate. Test integrasi di `tests/db_ledger.rs`.
+
+**Belum ada:** domain ledger/jurnal (pembuatan JV, koreksi, laporan),
+idempotency konsumen event, API, auth. Semuanya masuk sub-tiket domain
+berikutnya.
 
 ## 2. Invariant yang tidak boleh dilanggar
 
@@ -162,8 +167,10 @@ make clippy    # cargo clippy --all-targets -- -D warnings
 
 ## 7. Keputusan terbuka
 
-1. **Skema ledger/jurnal + idempotency konsumen event** — tiket domain
-   (menyusul). Invariant §2 membatasi bentuknya.
+1. **Skema ledger/jurnal** — selesai di tiket #2 (`migrations/0001`–`0004`,
+   test `tests/db_ledger.rs`). **Idempotency konsumen event** masih tiket
+   domain (schema `event_id`/dedupe belum ada). Invariant §2 membatasi
+   bentuknya.
 2. **Peta konsumsi event** (`rumman.sales.*`, `rumman.inventory.*` →
    jurnal) — tiket domain; daftar fitur stack lama ada di komentar issue #1.
 3. **Auth sanca (aud `lime`) + redaction pomace** — tiket domain.
