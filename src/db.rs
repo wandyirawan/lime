@@ -1,6 +1,8 @@
-//! DB primitif: inisialisasi pool sqlx. Belum ada query bertipe — skema dan
-//! `query!` masuk tiket domain. Aturan dependency: `db` tidak boleh `use
-//! crate::api` (lihat AGENTS.md §3).
+//! DB primitif: inisialisasi pool sqlx dan query bertipe per area. Aturan
+//! dependency: `db` tidak boleh `use crate::api` atau `crate::domain` — hanya
+//! SQL + tipe (AGENTS.md §3).
+
+pub mod ledger;
 
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;

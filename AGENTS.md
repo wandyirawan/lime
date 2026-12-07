@@ -35,9 +35,19 @@ seed data (14 akun UMKM), jurnal double-entry, periode akuntansi, view saldo
 turunan `v_account_balances`, plus trigger DB untuk balance (deferred),
 append-only posted, dan period gate. Test integrasi di `tests/db_ledger.rs`.
 
-**Belum ada:** domain ledger/jurnal (pembuatan JV, koreksi, laporan),
-idempotency konsumen event, API, auth. Semuanya masuk sub-tiket domain
-berikutnya.
+Fase 3 (tiket #3): domain posting di `src/domain/ledger.rs` —
+`post_entry` (satu transaksi: draft → baris → posted), `void_entry`
+(posted → void saja), `balances`, `accounts`, `journals`, `profit_and_loss`.
+`migrations/0005` menambah `chart_of_accounts.report_group` (klasifikasi
+COGS/opex sebagai data) dan sequence `journal_entry_number_seq` untuk
+`jv_number` (`JV-YYYYMM-NNNNNN`, aman posting paralel). Test domain di
+`tests/domain_ledger.rs`.
+
+Dua bug stack lama **tidak** diport: (1) `net_profit = gross_profit`, dan
+(2) semua expense dianggap COGS. P&L sekarang `revenue − cogs − opex −
+other`; klasifikasi dari `report_group`, bukan string-matching nama/kode.
+
+**Belum ada:** idempotency konsumen event, API, auth.
 
 ## 2. Invariant yang tidak boleh dilanggar
 

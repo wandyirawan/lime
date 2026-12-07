@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT code AS \"code!\",\n               name AS \"name!\",\n               type AS \"account_type!\",\n               normal_balance AS \"normal_balance!\",\n               is_active AS \"is_active!\",\n               total_debit AS \"total_debit!\",\n               total_credit AS \"total_credit!\",\n               balance AS \"balance!\",\n               normal_balance_amount AS \"normal_balance_amount!\"\n          FROM v_account_balances\n         ORDER BY code\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "v_account_balances",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "v_account_balances",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "account_type!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "v_account_balances",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "normal_balance!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "v_account_balances",
+            "name": "normal_balance"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "is_active!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "v_account_balances",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "total_debit!",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "v_account_balances",
+            "name": "total_debit"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "total_credit!",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "v_account_balances",
+            "name": "total_credit"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "balance!",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "v_account_balances",
+            "name": "balance"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "normal_balance_amount!",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "v_account_balances",
+            "name": "normal_balance_amount"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "bee8e735ba553d07144b0dcfa24cc18bce590e74737d6c69d7dd2c7578a8dca0"
+}
